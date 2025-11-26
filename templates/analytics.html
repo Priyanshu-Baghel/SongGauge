@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Advanced Analytics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="bg-gray-100">
+
+    <!-- Navbar -->
+    <nav class="bg-white shadow-sm px-8 py-4 flex justify-between items-center sticky top-0 z-50">
+        <div class="flex items-center space-x-3">
+            <img src="/static/logo.png" class="h-12 w-12" alt="SongGauge Logo">
+            <span class="text-2xl font-bold text-[#1e3a61]">SongGauge</span>
+        </div>>
+    
+        <div class="space-x-8 text-lg font-medium">
+            <a href="/" class="hover:text-[#1e3a61]">Home</a>
+            <a href="/predict_page" class="hover:text-[#1e3a61]">Predict</a>
+            <a href="/analytics" class="hover:text-[#1e3a61]">Analytics</a>
+        </div>
+    </nav>
+
+
+
+    <div class="max-w-7xl mx-auto mt-10 p-8 bg-white shadow-lg rounded-xl">
+
+        <!-- Header -->
+        <div class="w-full flex justify-center mb-6">
+            <h1 class="text-3xl font-bold text-[#1e3a61]">Analytics Dashboard</h1>
+        </div>
+
+        <!-- Summary -->
+        <div id="stats" class="text-xl font-semibold text-[#1e3a61] mb-8"></div>
+
+        <!-- Filters Section -->
+        <div class="bg-gray-50 border p-6 rounded-lg shadow-sm mb-8">
+
+            <h2 class="text-lg font-bold mb-4 text-gray-700">Filter Results</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+
+                <select id="genreFilter" class="p-3 border rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <option value="">All Genres</option>
+                </select>
+
+                <select id="tempoFilter" class="p-3 border rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <option value="">All Tempo</option>
+                </select>
+
+                <select id="lyricFilter" class="p-3 border rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <option value="">All Lyrical</option>
+                </select>
+
+                <select id="yearFilter" class="p-3 border rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <option value="">All Years</option>
+                </select>
+
+            </div>
+        </div>
+        
+        <!-- Table -->
+        <div class="mt-12 bg-gray-50 p-6 rounded-lg shadow">
+        
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-semibold text-gray-800">Prediction Records</h2>
+                <button onclick="exportCSV()" class="bg-[#1e3a61] text-white px-5 py-2 rounded-lg hover:bg-[#162d4b] transition">
+                    Export CSV
+                </button>
+            </div>
+        
+            <table class="w-full border-collapse text-sm" id="dataTable">
+                <thead>
+                    <tr class="bg-gray-200 text-gray-700">
+                        <th class="border p-2">Genre</th>
+                        <th class="border p-2">Tempo</th>
+                        <th class="border p-2">Lyrical</th>
+                        <th class="border p-2">Length</th>
+                        <th class="border p-2">Instruments</th>
+                        <th class="border p-2">Year</th>
+                        <th class="border p-2">Prediction</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        
+        </div>
+        <!-- Charts Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+            <div class="bg-gray-50 p-6 rounded-lg shadow">
+                <h2 class="font-semibold mb-3 text-gray-700">Popularity by Genre</h2>
+                <canvas id="genreChart"></canvas>
+            </div>
+
+            <div class="bg-gray-50 p-6 rounded-lg shadow">
+                <h2 class="font-semibold mb-3 text-gray-700">Popularity Trend by Year</h2>
+                <canvas id="yearChart"></canvas>
+            </div>
+
+            <div class="bg-gray-50 p-6 rounded-lg shadow">
+                <h2 class="font-semibold mb-3 text-gray-700">Tempo Category Distribution</h2>
+                <canvas id="tempoChart"></canvas>
+            </div>
+
+            <div class="bg-gray-50 p-6 rounded-lg shadow">
+                <h2 class="font-semibold mb-3 text-gray-700">Lyrical Category Distribution</h2>
+                <canvas id="lyricChart"></canvas>
+            </div>
+
+        </div>
+
+       
+
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        let fullData = null;
+
+        fetch("/api/data")
+            .then(res => res.json())
+            .then(data => {
+                if (data.message === "no_data") {
+                    document.getElementById("stats").innerHTML =
+                        "<span class='text-red-600'>No data available.</span>";
+                    return;
+                }
+
+                fullData = data;
+
+                document.getElementById("stats").innerHTML =
+                    "Total Predictions: <span class='text-blue-600'>" + data.total_count + "</span>";
+
+                populateFilters(data.all_docs);
+                updateCharts(data);
+                updateTable(data.all_docs);
+            });
+
+        function populateFilters(docs) {
+            const genres = [...new Set(docs.map(d => d.input.Genre))];
+            const tempos = [...new Set(docs.map(d => d.input.TempoCategory))];
+            const lyrics = [...new Set(docs.map(d => d.input.LyricalContentCategory))];
+            const years = [...new Set(docs.map(d => d.input.ReleasedYear))];
+
+            fillSelect("genreFilter", genres);
+            fillSelect("tempoFilter", tempos);
+            fillSelect("lyricFilter", lyrics);
+            fillSelect("yearFilter", years);
+
+            document.querySelectorAll("select").forEach(sel => {
+                sel.addEventListener("change", applyFilters);
+            });
+        }
+
+        function fillSelect(id, items) {
+            const sel = document.getElementById(id);
+            items.forEach(i => {
+                const opt = document.createElement("option");
+                opt.value = i;
+                opt.textContent = i;
+                sel.appendChild(opt);
+            });
+        }
+
+        function applyFilters() {
+            let docs = fullData.all_docs;
+
+            const gf = genreFilter.value;
+            const tf = tempoFilter.value;
+            const lf = lyricFilter.value;
+            const yf = yearFilter.value;
+
+            docs = docs.filter(d =>
+                (gf === "" || d.input.Genre === gf) &&
+                (tf === "" || d.input.TempoCategory === tf) &&
+                (lf === "" || d.input.LyricalContentCategory === lf) &&
+                (yf === "" || d.input.ReleasedYear == yf)
+            );
+
+            updateTable(docs);
+        }
+
+        function updateCharts(data) {
+
+            new Chart(document.getElementById("genreChart"), {
+                type: "bar",
+                data: {
+                    labels: Object.keys(data.avg_genre),
+                    datasets: [{
+                        label: "Avg Popularity",
+                        data: Object.values(data.avg_genre),
+                        backgroundColor: "rgba(59, 130, 246, 0.6)"
+                    }]
+                }
+            });
+
+            new Chart(document.getElementById("tempoChart"), {
+                type: "pie",
+                data: {
+                    labels: Object.keys(data.tempo),
+                    datasets: [{
+                        data: Object.values(data.tempo),
+                        backgroundColor: ["#60a5fa", "#fbbf24", "#f87171"]
+                    }]
+                }
+            });
+
+            new Chart(document.getElementById("lyricChart"), {
+                type: "pie",
+                data: {
+                    labels: Object.keys(data.lyric),
+                    datasets: [{
+                        data: Object.values(data.lyric),
+                        backgroundColor: ["#34d399", "#a78bfa", "#fb7185"]
+                    }]
+                }
+            });
+
+            new Chart(document.getElementById("yearChart"), {
+                type: "line",
+                data: {
+                    labels: data.avg_year.map(x => x.year),
+                    datasets: [{
+                        label: "Avg Popularity",
+                        data: data.avg_year.map(x => x.avg),
+                        borderWidth: 2,
+                        borderColor: "rgba(75, 192, 192, 1)",
+                        backgroundColor: "rgba(75, 192, 192, 0.3)"
+                    }]
+                }
+            });
+        }
+
+        function updateTable(rows) {
+            const body = document.querySelector("#dataTable tbody");
+            body.innerHTML = "";
+
+            rows.forEach(d => {
+                const tr = document.createElement("tr");
+
+                tr.innerHTML = `
+                    <td class="border p-2 text-center">${d.input.Genre}</td>
+                    <td class="border p-2 text-center">${d.input.TempoCategory}</td>
+                    <td class="border p-2 text-center ">${d.input.LyricalContentCategory}</td>
+                    <td class="border p-2 text-center ">${d.input.SongLength}</td>
+                    <td class="border p-2 text-center">${d.input.NumInstruments}</td>
+                    <td class="border p-2text-center">${d.input.ReleasedYear}</td>
+                    <td class="border p-2 text-[#1e3a61] text-center font-bold">${d.prediction.toFixed(2)}</td>
+                `;
+
+                body.appendChild(tr);
+            });
+        }
+
+        function exportCSV() {
+            let csv = "Genre,Tempo,Lyrical,Length,Instruments,Year,Prediction\n";
+
+            fullData.all_docs.forEach(d => {
+                csv += `${d.input.Genre},${d.input.TempoCategory},${d.input.LyricalContentCategory},${d.input.SongLength},${d.input.NumInstruments},${d.input.ReleasedYear},${d.prediction}\n`;
+            });
+
+            const link = document.createElement("a");
+            link.href = "data:text/csv;charset=utf-8," + encodeURI(csv);
+            link.download = "analytics_data.csv";
+            link.click();
+        }
+
+    </script>
+
+</body>
+
+</html>
