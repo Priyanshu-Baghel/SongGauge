@@ -22,9 +22,9 @@ print(type(scaler))
 # MONGODB CONFIG
 # -------------------------------------------------------
 
-MONGO_URI = "mongodb://localhost:27017/"
+MONGO_URI = "mongodb+srv://baghelpriyanshu2003_db_user:SVrX7fegQQzcVTmG@songdata.srbxqbx.mongodb.net/?appName=SongData"
 client = MongoClient(MONGO_URI)
-db = client["antigravity"]
+db = client["SongData"]
 collection = db["predictions"]
 
 
