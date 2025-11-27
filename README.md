@@ -1,8 +1,7 @@
 # 🎵 **SongGauge – AI-Powered Song Popularity Predictor**
 
-**Contributor:** *Priyanshu Baghel*  
-**Mentor:** *Dr. Abhishek Narwaria, Assistant Professor*  
-**Under the Guidance of:** *Dr. Kusum Bharati*  
+**Contributor:** *Priyanshu Baghel*   
+**Under the Guidance of:** *Dr. Kusum Bharati, Assistant Professor*  
 
 SongGauge is an AI-based system that predicts the popularity score of a song using its musical features such as tempo, lyrical content, number of instruments, genre, and more.  
 The project includes:
