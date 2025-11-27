@@ -1,6 +1,34 @@
 # 🎵 **SongGauge – AI-Powered Song Popularity Predictor**
 
-SongGauge is an AI-driven web application that predicts the popularity of a song based on musical, lyrical, and structural attributes. Built using **Flask**, **Tailwind CSS**, **Machine Learning**, and **MongoDB**, it provides real-time predictions, data storage, and rich analytics visualizations including genre trends, tempo distribution, lyrical depth insights, and popularity progression by year.
+**Contributor:** *Priyanshu Baghel*  
+**Mentor:** *Dr. Abhishek Narwaria, Assistant Professor*  
+**Under the Guidance of:** *Dr. Kusum Bharati*  
+
+SongGauge is an AI-based system that predicts the popularity score of a song using its musical features such as tempo, lyrical content, number of instruments, genre, and more.  
+The project includes:
+
+- Machine Learning model development  
+- Jupyter Notebook analysis  
+- Web-based UI using Flask  
+- Interactive analytics dashboard  
+- MongoDB storage and insights  
+
+This repository contains the complete code, notebook, and resources required to run and evaluate the project.
+
+---
+
+## 📌 Project Description
+
+SongGauge uses machine learning to estimate a song's popularity score based on 15 curated features.  
+The web application allows users to:
+
+✔ Enter song attributes through an interactive UI  
+✔ Predict popularity instantly  
+✔ Store predictions in MongoDB  
+✔ Visualize aggregated analytics  
+✔ Export analytical data  
+
+This system is built for academic, research, and demo purposes.
 
 ---
 
@@ -126,6 +154,10 @@ dump(scaler, "model/scaler.pkl")
 
 ---
 
+## Acknowledgement
+
+This project was completed under the guidance of **Dr. Kusum Bharati.**
+I sincerely thank her for her valuable support, constructive feedback, and continuous encouragement throughout the development of this project.
 
 ## 🤝 Contributing
 
